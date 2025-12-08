@@ -1,17 +1,18 @@
 import taskModel from "../model/schema.js";
 
 const addTask = async (req, res) => {
-    const { task}  = req.body;
+    const { task, userId}  = req.body;
     console.log(req.body);
 
-    if (!task) {
-        res.status(400).json({message : "Cannot be empty"})
+    if (!task || !userId) {
+        res.status(400).json({message : "Cannot be empty "})
     }
 
     try {
 
         const userTask = {
-            task
+            task,
+            userId
         }
 
         await taskModel.create(userTask);
@@ -40,10 +41,31 @@ const getTask = async (req, res) => {
 
 
 const deleteTask = async (req, res) => {
-    const { id } = req.params.id;
-    const task = taskModel.findByIdAndDelete(id)
+    const id  = req.params.id;
+    if (!id) return res.status(404).json({message : "task not found"})
+    const task = await taskModel.findByIdAndDelete(id)
     console.log(task);
+    res.status(200).json({message : "Task deleted successfully"})
     
 }
 
-export { addTask, getTask };
+const updateTask = async (req, res) => {
+    const id = req.params.id;
+    const  updatedData  = req.body;
+
+    if (!updatedData) return res.status(400).json({message : "Task not found"})
+    try {
+
+        const updatedTask = await taskModel.findByIdAndUpdate(id, updatedData, {new : true});
+        console.log(updatedTask);
+        res.status(200).json({message : "Task updated successfully", updatedTask});
+        
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Server error" });
+    }
+    
+
+}
+
+export { addTask, getTask, deleteTask, updateTask };
