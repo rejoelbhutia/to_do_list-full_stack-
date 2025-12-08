@@ -75,16 +75,19 @@ export default function Home() {
 
             const data = await response.json();
             console.log(data);
+            console.log("tasks ", data.tasks);
             
-            setTasks(data);
+            
+            setTasks(data.tasks);
             
         } catch (error) {
-            console.error(error.message);
+            console.error(error);
             
         }
     }
     fetchTask();
-}, [task]);
+    
+}, [allTasks]);
 
 
   return (
@@ -153,7 +156,7 @@ export default function Home() {
                   // Display Mode
                   <>
                     <li className="list-none font-medium text-xl sm:text-2xl tracking-wide break-words mb-3 sm:mb-0">
-                      {t}
+                      {t.task}
                     </li>
 
                     <div className="flex items-center gap-6 self-end sm:self-auto">
